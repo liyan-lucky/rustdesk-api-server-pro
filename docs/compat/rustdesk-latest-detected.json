@@ -1,0 +1,12 @@
+{
+  "source_repo": "rustdesk/rustdesk",
+  "latest": {
+    "tag": "1.5.4",
+    "name": "1.5.4",
+    "published_at": "2026-12-05T04:25:33Z",
+    "html_url": "https://github.com/rustdesk/rustdesk/releases/tag/1.5.4"
+  },
+  "current_version": "1.4.9",
+  "needs_update": true,
+  "checked_at": "2026-12-08T14:39:17Z"
+}
