@@ -2,6 +2,8 @@
 
 本文档用于跟踪 RustDesk 客户端 API、管理后台 API、license/plugin-sign 兼容接口的实现状态。
 
+当前稳定兼容基线是 RustDesk `1.4.9`，官方最新稳定版为 `1.5.5`。RustDesk `1.5.4` 起新增的切换授权接口尚未实现；升级状态和核验记录见 `docs/AUTO_COMPAT_UPDATE_DESIGN.md` 及对应候选报告。
+
 状态说明：
 
 - `完整`：已实现主要业务逻辑，并经过客户端验证。
@@ -22,6 +24,7 @@
 | 系统 | GET/POST | `/api/sysinfo_ver` | 否 | 基础 | 返回兼容 sysinfo 版本字符串 |
 | 心跳 | POST | `/api/heartbeat` | 否 | 完整 | 上报在线状态与连接；按设备/设备组下发 `strategy.config_options`，禁用设备返回 `disconnect`，无策略变化时稳定回显 `modified_at` |
 | 登录 | GET/POST | `/api/login-options` | 否 | 基础 | 返回可用登录方式，已纳入公开 smoke 与兼容命中审计 |
+| 连接授权 | POST | `/api/switch-grant` | 设备签名待验证 | 计划 | RustDesk 1.5.4 起新增，1.5.5 仍使用；需要验证设备签名、时间戳、重放保护和一次性 grant 生命周期。当前项目没有可信设备公钥注册来源，不接受成功占位响应 |
 | 登录 | POST | `/api/login` | 否 | 基础/待核验 | 账号登录、token 返回；成功/失败/验证码或 2FA 中间态已写 `security_audit` |
 | 审计 | POST | `/api/audit/conn` | 否/待核验 | 基础 | 连接开始、关闭、备注更新 |
 | 审计 | POST | `/api/audit/file` | 否/待核验 | 基础 | 文件传输日志 |

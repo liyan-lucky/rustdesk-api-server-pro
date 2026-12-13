@@ -639,78 +639,78 @@ watch(
 <template>
   <NCard :bordered="false" size="small" class="server-config-card card-wrapper">
     <template #header>
-      <div class="server-config-title">{{ $t('page.home.serverConfig.title') }}</div>
+      <div class="server-config-title">{{ t('page.home.serverConfig.title') }}</div>
     </template>
     <template #header-extra>
       <NSpace :size="8" wrap class="server-config-actions">
         <NButton size="small" :loading="saving" v-if="editing" @click="saveConfig">
-          {{ $t('common.confirm') }}
+          {{ t('common.confirm') }}
         </NButton>
         <NButton size="small" v-if="editing" @click="cancelEdit">
-          {{ $t('common.cancel') }}
+          {{ t('common.cancel') }}
         </NButton>
         <NButton size="small" v-if="!editing && isAdmin" :disabled="loading" @click="startEdit">
-          {{ $t('common.edit') }}
+          {{ t('common.edit') }}
         </NButton>
         <NTooltip trigger="hover">
           <template #trigger>
             <NButton size="small" :loading="loading" @click="loadServerConfig(true)">
-              {{ $t('page.home.serverConfig.refresh') }}
+              {{ t('page.home.serverConfig.refresh') }}
             </NButton>
           </template>
           {{ cacheTtlHint }}
         </NTooltip>
         <NButton size="small" :disabled="loading" @click="clearCacheAndReload">
-          {{ $t('page.home.serverConfig.clearCacheReload') }}
+          {{ t('page.home.serverConfig.clearCacheReload') }}
         </NButton>
         <NButton size="small" :disabled="loading || checkingConnectivity" @click="clearConnectivityResults">
-          {{ $t('page.home.serverConfig.connectivity.clear') }}
+          {{ t('page.home.serverConfig.connectivity.clear') }}
         </NButton>
         <NButton size="small" :loading="checkingConnectivity" :disabled="loading" @click="checkConnectivity">
-          {{ $t('page.home.serverConfig.connectivity.check') }}
+          {{ t('page.home.serverConfig.connectivity.check') }}
         </NButton>
         <NButton size="small" secondary :disabled="!canCopyAll" @click="copyRustDeskTemplate">
-          {{ $t('page.home.serverConfig.copyTemplate') }}
+          {{ t('page.home.serverConfig.copyTemplate') }}
         </NButton>
         <NButton size="small" type="info" secondary :disabled="!canCopyAll" @click="showRustDeskTemplateQr">
-          {{ $t('page.home.serverConfig.showQr') }}
+          {{ t('page.home.serverConfig.showQr') }}
         </NButton>
         <NButton size="small" type="primary" secondary :disabled="!canCopyAll" @click="copyAllConfig">
-          {{ $t('page.home.serverConfig.copyAll') }}
+          {{ t('page.home.serverConfig.copyAll') }}
         </NButton>
       </NSpace>
     </template>
     <NAlert type="info" :show-icon="false" class="mb-12px">
-      {{ $t('page.home.serverConfig.tip') }}
+      {{ t('page.home.serverConfig.tip') }}
     </NAlert>
     <div v-if="sourceLabel || lastUpdatedText" class="config-meta mb-12px">
-      <span v-if="sourceLabel">{{ $t('page.home.serverConfig.source') }}: {{ sourceLabel }}</span>
+      <span v-if="sourceLabel">{{ t('page.home.serverConfig.source') }}: {{ sourceLabel }}</span>
       <span v-if="lastUpdatedText">
-        {{ $t('page.home.serverConfig.lastUpdated') }}: {{ lastUpdatedText }} ({{ lastUpdatedAgeText }})
+        {{ t('page.home.serverConfig.lastUpdated') }}: {{ lastUpdatedText }} ({{ lastUpdatedAgeText }})
       </span>
     </div>
     <div v-if="connectivityStats.checked" class="config-meta mb-12px">
       <span v-if="connectivityCheckSourceLabel">
-        {{ $t('page.home.serverConfig.connectivity.source') }}: {{ connectivityCheckSourceLabel }}
+        {{ t('page.home.serverConfig.connectivity.source') }}: {{ connectivityCheckSourceLabel }}
       </span>
       <span v-if="lastConnectivityCheckedText">
-        {{ $t('page.home.serverConfig.connectivity.lastChecked') }}: {{ lastConnectivityCheckedText }} ({{
+        {{ t('page.home.serverConfig.connectivity.lastChecked') }}: {{ lastConnectivityCheckedText }} ({{
           lastConnectivityCheckedAgeText
         }})
       </span>
-      <span class="is-ok">{{ $t('page.home.serverConfig.connectivity.status.ok') }}: {{ connectivityStats.ok }}</span>
+      <span class="is-ok">{{ t('page.home.serverConfig.connectivity.status.ok') }}: {{ connectivityStats.ok }}</span>
       <span class="is-error">
-        {{ $t('page.home.serverConfig.connectivity.status.error') }}: {{ connectivityStats.error }}
+        {{ t('page.home.serverConfig.connectivity.status.error') }}: {{ connectivityStats.error }}
       </span>
       <span class="is-skip">
-        {{ $t('page.home.serverConfig.connectivity.status.skip') }}: {{ connectivityStats.skip }}
+        {{ t('page.home.serverConfig.connectivity.status.skip') }}: {{ connectivityStats.skip }}
       </span>
     </div>
     <NAlert v-if="loadError" type="warning" :show-icon="false" class="mb-12px">
       {{ loadError }}
     </NAlert>
     <NAlert v-else-if="!loading && hasMissingRequired" type="warning" :show-icon="false" class="mb-12px">
-      {{ $t('page.home.serverConfig.missingTip', { fields: missingKeys.join(' / ') }) }}
+      {{ t('page.home.serverConfig.missingTip', { fields: missingKeys.join(' / ') }) }}
     </NAlert>
     <NSpace vertical :size="10">
       <div v-for="item in items" :key="item.key" class="config-row">
@@ -753,7 +753,7 @@ watch(
             :disabled="loading || !item.value"
             @click="showKey = !showKey"
           >
-            {{ $t(showKey ? 'page.home.serverConfig.hide' : 'page.home.serverConfig.show') }}
+            {{ t(showKey ? 'page.home.serverConfig.hide' : 'page.home.serverConfig.show') }}
           </NButton>
           <NButton
             v-if="!editing"
@@ -762,29 +762,29 @@ watch(
             :disabled="loading || checkingConnectivity"
             @click="checkConnectivityItem(item.key)"
           >
-            {{ $t('page.home.serverConfig.connectivity.checkOne') }}
+            {{ t('page.home.serverConfig.connectivity.checkOne') }}
           </NButton>
           <NButton v-if="!editing" size="small" :disabled="loading" @click="copyValue(item.value, item.label)">
-            {{ $t('page.home.serverConfig.copy') }}
+            {{ t('page.home.serverConfig.copy') }}
           </NButton>
         </div>
       </div>
     </NSpace>
-    <NModal v-model:show="qrModalVisible" preset="card" :title="$t('page.home.serverConfig.qrTitle')" class="qr-modal">
+    <NModal v-model:show="qrModalVisible" preset="card" :title="t('page.home.serverConfig.qrTitle')" class="qr-modal">
       <NSpace vertical :size="12" align="center">
         <NSpin :show="qrLoading">
           <div class="qr-preview">
-            <img v-if="qrImageUrl" :src="qrImageUrl" :alt="$t('page.home.serverConfig.qrTitle')" class="qr-image" />
+            <img v-if="qrImageUrl" :src="qrImageUrl" :alt="t('page.home.serverConfig.qrTitle')" class="qr-image" />
           </div>
         </NSpin>
-        <div class="qr-tip">{{ $t('page.home.serverConfig.qrTip') }}</div>
+        <div class="qr-tip">{{ t('page.home.serverConfig.qrTip') }}</div>
         <NInput :value="qrPayload" type="textarea" readonly :autosize="{ minRows: 2, maxRows: 4 }" class="qr-payload" />
         <NSpace :size="8" justify="center">
           <NButton size="small" secondary :disabled="!qrPayload" @click="copyQrPayload">
-            {{ $t('page.home.serverConfig.copyTemplate') }}
+            {{ t('page.home.serverConfig.copyTemplate') }}
           </NButton>
           <NButton size="small" type="primary" secondary @click="qrModalVisible = false">
-            {{ $t('common.close') }}
+            {{ t('common.close') }}
           </NButton>
         </NSpace>
       </NSpace>

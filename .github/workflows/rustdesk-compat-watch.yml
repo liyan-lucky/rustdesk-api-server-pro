@@ -1,10 +1,6 @@
-name: RustDesk 上游新版本检查
+name: RustDesk 官方更新兼容候选
 
 on:
-  push:
-    branches: ["master", "main", "develop"]
-  pull_request:
-    branches: ["master", "main", "develop"]
   workflow_dispatch:
   schedule:
     - cron: '17 3 * * *'
@@ -12,9 +8,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: rustdesk-compat-watch
+  cancel-in-progress: false
+
 jobs:
-  check-rustdesk-release:
+  create-compatibility-candidate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     outputs:
       needs_update: ${{ steps.check.outputs.needs_update }}
       current_version: ${{ steps.check.outputs.current_version }}
@@ -23,87 +26,58 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check latest RustDesk release
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Check official stable release
         id: check
+        run: >-
+          python3 scripts/compat/check-rustdesk-release.py
+          docs/compat/rustdesk-current.json
+          "$RUNNER_TEMP/rustdesk-latest-detected.json"
+
+      - name: Check whether this release already has a candidate
+        id: existing
+        if: steps.check.outputs.needs_update == 'true'
+        env:
+          LATEST_TAG: ${{ steps.check.outputs.latest_tag }}
         run: |
-          bash scripts/compat/check-rustdesk-release.sh \
+          candidate="docs/compat/candidates/rustdesk-${LATEST_TAG}.json"
+          if [ -f "$candidate" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Candidate already reviewed or merged: $candidate"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compare upstream source and generate candidate report
+        if: steps.check.outputs.needs_update == 'true' && steps.existing.outputs.exists != 'true'
+        env:
+          LATEST_TAG: ${{ steps.check.outputs.latest_tag }}
+          CURRENT_VERSION: ${{ steps.check.outputs.current_version }}
+        run: |
+          python3 scripts/compat/analyze-rustdesk-release.py \
+            "$CURRENT_VERSION" \
+            "$LATEST_TAG" \
+            "$RUNNER_TEMP/rustdesk-latest-detected.json" \
             docs/compat/rustdesk-current.json \
-            docs/compat/rustdesk-latest-detected.json
-
-      - name: Report detected upstream release on non-write events
-        if: steps.check.outputs.needs_update == 'true' && !(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-        run: |
-          echo "RustDesk upstream update detected: ${{ steps.check.outputs.latest_tag }}"
-          echo "Auto PR creation is restricted to scheduled or manual runs."
-
-  create-compatibility-pr:
-    needs: check-rustdesk-release
-    if: needs.check-rustdesk-release.outputs.needs_update == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Re-check latest RustDesk release
-        id: check
-        run: |
-          bash scripts/compat/check-rustdesk-release.sh \
-            docs/compat/rustdesk-current.json \
-            docs/compat/rustdesk-latest-detected.json
-
-      - name: Auto-update compatibility target files
-        run: |
-          bash scripts/compat/update-compat-target.sh \
-            docs/compat/rustdesk-latest-detected.json \
-            docs/compat/rustdesk-current.json \
-            backend/internal/service/compat_service.go
-
-      - name: Generate upstream API hint report
-        run: |
-          bash scripts/compat/extract-api-hints.sh \
-            "${{ steps.check.outputs.latest_tag }}" \
+            docs/API_MATRIX.md \
+            docs/compat/candidates \
             docs/compat/reports
 
-      - name: Build compatibility report
-        run: |
-          mkdir -p docs/compat/reports
-          cat > docs/compat/reports/rustdesk-${{ steps.check.outputs.latest_tag }}.md <<'MD'
-          # RustDesk compatibility update detected
-
-          A new upstream RustDesk release was detected and the compatibility target files were updated automatically.
-
-          - Current target before update: `${{ steps.check.outputs.current_version }}`
-          - Latest upstream: `${{ steps.check.outputs.latest_tag }}`
-
-          Generated reports:
-
-          - `docs/compat/reports/api-hints-${{ steps.check.outputs.latest_tag }}.md`
-
-          Suggested review checklist:
-
-          - [ ] Review upstream release changelog.
-          - [ ] Compare generated API hints with `docs/API_MATRIX.md`.
-          - [ ] Run Docker image build.
-          - [ ] Run `bash scripts/compat/smoke-api.sh http://127.0.0.1:12345`.
-          - [ ] Run login/currentUser/logout smoke tests with `TOKEN` if available.
-          - [ ] Run address book smoke tests.
-          - [ ] Run audit/record smoke tests.
-          - [ ] Confirm whether any new upstream API behavior needs real code changes beyond version target update.
-          MD
-
-      - name: Create compatibility PR
+      - name: Create compatibility review PR
+        if: steps.check.outputs.needs_update == 'true' && steps.existing.outputs.exists != 'true'
         uses: peter-evans/create-pull-request@v6
         with:
-          title: "chore: align RustDesk ${{ steps.check.outputs.latest_tag }} compatibility target"
+          title: "chore: prepare RustDesk ${{ steps.check.outputs.latest_tag }} compatibility candidate"
           body: |
-            RustDesk upstream published a new release.
+            官方 RustDesk 发布了新稳定版 `${{ steps.check.outputs.latest_tag }}`。
 
-            - Current target before update: `${{ steps.check.outputs.current_version }}`
-            - Latest upstream: `${{ steps.check.outputs.latest_tag }}`
+            此 PR 自动生成上游源码差异、疑似 API 路径和发布说明，作为待评审候选。它不会改动 `rustdesk-current.json`、Go 稳定兼容常量或项目版本，也不代表新版本已经兼容。
 
-            This PR was generated automatically. It updates the compatibility target constants and manifest, then creates checklist and upstream API hint reports. It does not claim full behavioral compatibility by itself; run Docker/Go build and smoke tests before merging.
-          branch: "bot/rustdesk-${{ steps.check.outputs.latest_tag }}-compat"
-          commit-message: "chore: align RustDesk ${{ steps.check.outputs.latest_tag }} compatibility target"
+            请先查看 `docs/compat/reports/rustdesk-${{ steps.check.outputs.latest_tag }}.md`，完成功能实现和桌面客户端验证后，再单独提升稳定兼容基线。
+          branch: "bot/rustdesk-${{ steps.check.outputs.latest_tag }}-compat-candidate"
+          commit-message: "docs: analyze RustDesk ${{ steps.check.outputs.latest_tag }} compatibility"
+          delete-branch: true

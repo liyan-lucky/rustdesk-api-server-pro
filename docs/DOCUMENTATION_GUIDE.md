@@ -55,6 +55,7 @@
 | `CLEANUP_HISTORY.md` | 清理历史 | 每次清理后 |
 | `V3_QUALITY.md` | 前端质量门禁 | 质量标准变更时 |
 | `compat/rustdesk-current.json` | 兼容清单 | 版本变更时 |
+| `compat/candidates/`、`compat/reports/` | 官方客户端更新候选和自动差异报告 | 上游发布新版时由 GitHub Actions 生成 |
 
 ### 四、子项目文档
 

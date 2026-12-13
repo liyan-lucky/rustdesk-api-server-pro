@@ -1,6 +1,6 @@
 # 当前仓库状态
 
-更新时间：2026-08-14
+更新时间：2026-12-13
 
 ## 项目定位
 
@@ -10,6 +10,7 @@ RustDesk API Server Pro 是兼容 RustDesk 客户端 API 的第三方服务端�
 
 - 当前版本以根目录 `VERSION` 为唯一事实来源，文档不复制会在 CI 中自动递增的版本号。
 - 主分支为 `main`，RustDesk 当前兼容基线见 `docs/compat/rustdesk-current.json`。
+- 官方 RustDesk 最新稳定版为 `1.5.5`；源码差异候选已生成，见 `docs/compat/candidates/rustdesk-1.5.5.json` 和 `docs/compat/reports/rustdesk-1.5.5.md`。稳定兼容基线仍为 `1.4.9`，待客户端流程验证后再提升。
 - 默认 HTTP 端口为 `12345`，生产环境可由配置或环境变量覆盖。
 - 管理后台构建产物由后端内置并从 `/app/dist` 提供，不需要独立 Web 前端容器。
 

@@ -1,185 +1,51 @@
-# RustDesk 官方版本自动跟踪与 API 匹配设想
+# RustDesk 官方版本跟踪与兼容更新流程
 
-本文档描述一个逐步演进的自动化方案：当 RustDesk 官方发布新版客户端后，本项目自动发现新版本、生成兼容目标、运行接口验证，并尽可能自动生成适配 PR。
+## 目标
 
-## 1. 背景
+RustDesk 客户端接口不是稳定公开协议。自动流程负责发现上游版本、比较源码、提取可能变化的 API 路径，并生成候选清单和评审 PR；只有经过代码审查和客户端验证后，维护者才提升稳定兼容基线。
 
-RustDesk 客户端版本更新后，可能出现：
+## 线上流程
 
-- 新增 API 探测路径。
-- 旧 API 请求方法变化，例如 GET/POST 差异。
-- 请求字段新增或改名。
-- 响应字段新增或默认值变化。
-- OIDC、地址簿、设备部署、审计、录屏等兼容接口行为变化。
+`.github/workflows/rustdesk-compat-watch.yml` 每天 UTC 03:17 运行，也支持 `workflow_dispatch` 手动触发。
 
-如果完全靠人工发现，通常是在用户升级客户端后才发现某个接口 404 或响应不匹配。因此建议建立自动跟踪机制。
+1. `check-rustdesk-release.py` 请求 GitHub `releases/latest`，只接受正式稳定版，并按语义版本比较 `docs/compat/rustdesk-current.json` 中的稳定基线。
+2. 如果上游版本更高，流程取稳定基线和最新 tag 的源码差异，筛选登录、认证、设备、地址簿、配置、同步等相关源码，提取增删的字面 API 路径，并标记它们是否已列入本项目 API 矩阵。
+3. 生成 `docs/compat/candidates/rustdesk-<版本>.json` 和 `docs/compat/reports/rustdesk-<版本>.md`，报告包含官方发布说明、源码变更文件、疑似 API 路径和验证清单。
+4. GitHub Actions 自动创建评审 PR。同一 tag 已有候选文件时不重复建 PR。
+5. 维护者检查报告，补齐服务端实现和验证；确认完成后再显式提升稳定兼容基线。
 
-## 2. 自动化目标
+候选生成不会更改 `rustdesk-current.json`、Go 兼容常量或项目 `VERSION`。它不会自动合并 PR、部署服务或声称新版本已兼容。
 
-分四层实现。
+## 兼容基线提升
 
-### 2.1 第一层：自动发现新版
+`scripts/compat/update-compat-target.sh` 保留给完成验证后的人工操作。必须显式追加 `--promote-after-validation` 才会改动稳定兼容清单和 Go 常量。更新后的版本从兼容清单读取，`scripts/compat/smoke-api.sh` 不再硬编码客户端版本。
 
-通过 GitHub Actions 定时请求：
+提升前至少完成：
 
-```text
-https://api.github.com/repos/rustdesk/rustdesk/releases/latest
-```
+- 检查上游发布说明与源码差异，并更新 `docs/API_MATRIX.md`。
+- 为新协议实现请求校验、鉴权、持久化和错误处理。
+- 运行后端单元测试、构建、Docker smoke 和带认证的 API 检查。
+- 使用官方桌面客户端验证 WebAuth/OIDC、地址簿、设备和会话流程。
+- 检查鉴权、审计和数据库升级路径。
 
-读取最新 release 的：
+自动版本巡检不应自动改变登录、鉴权、授权、签名验证或 license 行为，也不应自动合并未经验证的代码。
 
-- `tag_name`
-- `name`
-- `published_at`
-- `body`
-- assets 文件名
+## 当前跟踪状态
 
-与本仓库的 `docs/compat/rustdesk-current.json` 对比。如果发现版本不同，自动生成：
+- 稳定兼容基线仍为 `1.4.9`，见 `docs/compat/rustdesk-current.json`。
+- 官方 RustDesk 最新稳定版已到 `1.5.5`；1.4.9 至 1.5.5 的候选见 `docs/compat/candidates/rustdesk-1.5.5.json` 和 `docs/compat/reports/rustdesk-1.5.5.md`，候选不等同于兼容声明。
+- 1.5.4 起新增 `POST /api/switch-grant`，1.5.5 仍使用。客户端用设备密钥签名请求，并根据 `accepted`、`server_time` 响应处理时钟偏差。当前项目没有对应的设备公钥注册/可信绑定和一次性 grant 存储，不能安全地返回成功占位值；需先确认设备身份来源和授权生命周期。
 
-- `docs/compat/rustdesk-latest-detected.json`
-- 一个 Pull Request 或 Issue
-- 兼容检查清单
+## 文件
 
-### 2.2 第二层：自动更新匹配对象
+| 路径 | 用途 |
+| --- | --- |
+| `scripts/compat/check-rustdesk-release.py` | 在线检测官方最新稳定版并输出差异元数据 |
+| `scripts/compat/analyze-rustdesk-release.py` | 比较两个官方 tag 并生成候选及报告 |
+| `scripts/compat/update-compat-target.sh` | 完成验证后显式提升稳定兼容基线 |
+| `scripts/compat/smoke-api.sh` | 按当前稳定兼容版本执行 API smoke |
+| `docs/compat/rustdesk-current.json` | 当前稳定兼容基线 |
+| `docs/compat/candidates/` | 每个官方版本的待验证候选清单 |
+| `docs/compat/reports/` | 每个官方版本的源码差异和评审报告 |
 
-本仓库已提供：
-
-```text
-scripts/compat/check-rustdesk-release.sh
-scripts/compat/update-compat-target.sh
-scripts/compat/smoke-api.sh
-.github/workflows/rustdesk-compat-watch.yml
-```
-
-自动流程：
-
-1. `check-rustdesk-release.sh` 读取官方最新 release。
-2. 发现新版本后生成 `docs/compat/rustdesk-latest-detected.json`。
-3. `update-compat-target.sh` 自动修改：
-   - `backend/internal/service/compat_service.go`
-   - `docs/compat/rustdesk-current.json`
-4. workflow 自动生成兼容报告。
-5. workflow 自动创建适配 PR。
-6. 维护者运行构建和 smoke test 后确认合并。
-
-### 2.3 第三层：自动生成接口差异报告
-
-后续可以继续增强脚本：
-
-```text
-scripts/compat/diff-rustdesk-release.sh
-scripts/compat/extract-api-hints.sh
-scripts/compat/run-compat-smoke.sh
-```
-
-输入：
-
-- 官方 release changelog。
-- 官方 tag 源码。
-- 本项目 API 矩阵。
-- 已保存的客户端请求样本。
-
-输出：
-
-- 新增疑似接口。
-- 可能受影响模块。
-- 需要人工验证的接口。
-- 自动 curl smoke test 结果。
-
-### 2.4 第四层：半自动生成行为适配 PR
-
-对于只涉及版本目标的更新，脚本可以自动完成。
-
-对于真正的 API 行为变化，建议由 Codex/AI 或人工基于差异报告继续修改控制器和服务层。
-
-不建议在没有测试的情况下完全无人值守合并代码，因为官方客户端 API 不是稳定公开协议，自动推断可能会误判。
-
-## 3. 本次 1.4.8 对齐范围
-
-官方 1.4.8 重点变更被归纳为：
-
-- Windows ARM64 支持。
-- 远程工具栏显示器切换按钮。
-- 隐私模式多显示器重构。
-- 远程重启和自动连接调整。
-- OIDC 图标从 Azure 调整为 Microsoft。
-
-对本项目 API 的直接影响判断：
-
-| 官方变化 | API 影响 | 本项目处理 |
-| --- | --- | --- |
-| Windows ARM64 | sysinfo 可能出现新的 OS/arch/platform 字段 | 保留 Raw，兼容 platform/os 字段 |
-| 多显示器工具栏 | 可能触发连接/设备状态探测 | 保留 status/features/config/capabilities 探测接口 |
-| 隐私模式多显示器 | 可能影响审计字段和策略字段 | 审计 Raw 已落库，策略接口保留兼容 |
-| 远程重启自动连接 | 可能触发 devices/deploy、heartbeat、conn 审计 | devices/deploy GET/POST 返回稳定 NOT_ENABLED |
-| OIDC 图标调整 | 后台 OAuth 名称显示变化 | 保留 google/github/oidc，多 provider 架构继续可用 |
-
-## 4. 推荐自动更新流程
-
-```mermaid
-flowchart TD
-  A[GitHub Actions 定时运行] --> B[读取 RustDesk latest release]
-  B --> C{是否新版本}
-  C -->|否| D[结束]
-  C -->|是| E[生成 rustdesk-latest-detected.json]
-  E --> F[自动更新 compat_service.go 和 manifest]
-  F --> G[生成兼容报告]
-  G --> H[创建 PR]
-  H --> I[运行 Go/Docker 构建]
-  I --> J{构建通过}
-  J -->|否| K[保留 PR 等待修复]
-  J -->|是| L[运行 smoke-api.sh]
-  L --> M[人工确认客户端测试]
-  M --> N[合并]
-```
-
-## 5. Smoke 测试
-
-公开接口测试：
-
-```bash
-bash scripts/compat/smoke-api.sh http://127.0.0.1:12345
-```
-
-带 token 测试认证接口：
-
-```bash
-TOKEN="你的 RustDesk API token" bash scripts/compat/smoke-api.sh http://127.0.0.1:12345
-```
-
-## 6. 目录建议
-
-```text
-.github/workflows/rustdesk-compat-watch.yml
-scripts/compat/check-rustdesk-release.sh
-scripts/compat/update-compat-target.sh
-scripts/compat/smoke-api.sh
-docs/compat/rustdesk-current.json
-docs/compat/rustdesk-latest-detected.json
-docs/compat/reports/
-```
-
-## 7. 安全边界
-
-自动化可以做：
-
-- 发现新版。
-- 更新版本目标文件。
-- 生成报告。
-- 创建 PR。
-- 跑构建和 smoke test。
-
-自动化不应该直接做：
-
-- 未经测试自动合并。
-- 根据 release 文本猜测复杂业务逻辑并直接上线。
-- 修改登录、鉴权、授权逻辑后跳过人工审查。
-- 修改 license/plugin-sign 相关行为后直接发布。
-
-## 8. 后续增强方向
-
-1. 保存真实 RustDesk 客户端请求样本，建立 `fixtures/compat/`。
-2. 增加 Go 集成测试，覆盖登录、currentUser、ab、devices、audit、record。
-3. 增加兼容占位命中统计，根据真实请求决定优先级。
-4. 增加 Docker 自动构建验证。
-5. 结合 GitHub Issues 自动生成“新版兼容任务”。
+差异扫描只识别所筛选源码中的字面路径，不能推断动态拼接路径、字段语义或完整服务端行为。最终实现仍需阅读上游源码并通过真实客户端流程验证。

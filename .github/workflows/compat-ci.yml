@@ -65,6 +65,16 @@ jobs:
           bash -n scripts/compat/extract-api-hints.sh
           bash -n scripts/compat/verify-compat-target.sh
 
+      - name: 检查 Python 脚本语法
+        env:
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/python-cache
+        run: |
+          python3 -m py_compile \
+            scripts/compat/check-rustdesk-release.py \
+            scripts/compat/analyze-rustdesk-release.py \
+            scripts/compat/test_compat_release.py
+          python3 scripts/compat/test_compat_release.py
+
       - name: 校验兼容性清单
         run: jq -e '.client.version and .sysinfo_version and .validated_endpoints' docs/compat/rustdesk-current.json
 

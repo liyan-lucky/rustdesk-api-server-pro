@@ -89,6 +89,7 @@
     "vue-router": "4.4.3"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.7",
     "@elegant-router/vue": "0.3.8",
     "@iconify-json/ant-design": "^1.2.5",
     "@iconify-json/fluent": "^1.2.39",
@@ -113,8 +114,10 @@
     "@unocss/vite": "66.7.4",
     "@vitejs/plugin-vue": "5.1.2",
     "@vitejs/plugin-vue-jsx": "4.0.0",
+    "@vue/compiler-sfc": "3.4.38",
     "eslint": "9.9.0",
     "eslint-plugin-vue": "9.27.0",
+    "fast-glob": "3.3.2",
     "json5": "2.2.3",
     "lint-staged": "17.3.0",
     "sass": "1.77.8",

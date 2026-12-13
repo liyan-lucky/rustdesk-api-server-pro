@@ -3,6 +3,17 @@ set -euo pipefail
 
 BASE_URL="${BASE_URL:-${1:-http://127.0.0.1:12345}}"
 TOKEN="${TOKEN:-}"
+CURRENT_FILE="${CURRENT_FILE:-docs/compat/rustdesk-current.json}"
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "jq is required to read the stable compatibility version" >&2
+  exit 2
+fi
+if [ ! -f "$CURRENT_FILE" ]; then
+  echo "Compatibility manifest not found: $CURRENT_FILE" >&2
+  exit 2
+fi
+CLIENT_VERSION="$(jq -er '.client.version' "$CURRENT_FILE")"
 
 failures=0
 
@@ -71,15 +82,16 @@ request GET  /api/client_config "compat_target"
 request GET  /api/server-config "compat_target"
 request GET  /api/server_config "compat_target"
 request GET  /api/server/info "compat_target"
-request GET  /api/compat-target "1.4.9"
-request GET  /api/compat/target "1.4.9"
-request GET  /api/compat/version "1.4.9"
-request GET  /api/sysinfo_ver "1.4.9"
+request GET  /api/compat-target "$CLIENT_VERSION"
+request GET  /api/compat/target "$CLIENT_VERSION"
+request GET  /api/compat/version "$CLIENT_VERSION"
+request GET  /api/sysinfo_ver "$CLIENT_VERSION"
 request GET  /api/login-options "["
 request GET  /api/devices/deploy "NOT_ENABLED"
 
 # License/plugin compatibility endpoint. It is a passthrough placeholder but should keep a stable JSON shape.
-request_json POST /lic/web/api/plugin-sign '{"plugin_id":"compat-smoke","version":"1.4.9","msg":"c21va2U="}' "signed_msg"
+plugin_sign_payload="$(jq -nc --arg version "$CLIENT_VERSION" '{plugin_id:"compat-smoke",version:$version,msg:"c21va2U="}')"
+request_json POST /lic/web/api/plugin-sign "$plugin_sign_payload" "signed_msg"
 
 if [ -n "$TOKEN" ]; then
   request GET  /api/currentUser "data"

@@ -5,6 +5,12 @@ DETECTED_FILE="${1:-docs/compat/rustdesk-latest-detected.json}"
 CURRENT_FILE="${2:-docs/compat/rustdesk-current.json}"
 SERVICE_FILE="${3:-backend/internal/service/compat_service.go}"
 VERSION_FILE="${4:-VERSION}"
+PROMOTION_CONFIRMATION="${5:-}"
+
+if [ "$PROMOTION_CONFIRMATION" != "--promote-after-validation" ]; then
+  echo "ERR, -7003: 拒绝自动提升稳定兼容基线。完成客户端验证后，手动追加 --promote-after-validation 才能执行。" >&2
+  exit 2
+fi
 
 if ! command -v jq >/dev/null 2>&1; then
   echo "jq is required" >&2

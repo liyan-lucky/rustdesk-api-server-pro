@@ -4,7 +4,7 @@
 
 - **项目名称**: RustDesk API Server Pro（兼容增强版）
 - **技术栈**: Go + Vue3 + SQLite/MySQL
-- **版本**: v1.2.29
+- **版本**: 以根目录 `VERSION` 为准
 - **主分支**: main
 - **工作目录**: `E:\Visual_Studio_Code\07 Rustdesk-api-server-pro`
 

@@ -43,6 +43,7 @@
 ## 辅助
 
 22. `compat/rustdesk-current.json`：RustDesk 客户端兼容清单。
+23. `compat/candidates/` 与 `compat/reports/`：上游更新候选和源码差异；不代表稳定兼容声明。
 
 ## 当前主事实
 

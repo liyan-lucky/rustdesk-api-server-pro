@@ -1,0 +1,88 @@
+{
+  "source_repo": "rustdesk/rustdesk",
+  "baseline": {
+    "tag": "1.4.9",
+    "compatibility_status": "stable",
+    "release_date": "2026-07-06"
+  },
+  "candidate": {
+    "tag": "1.5.4",
+    "name": "1.5.4",
+    "published_at": "2026-12-05T04:25:33Z",
+    "html_url": "https://github.com/rustdesk/rustdesk/releases/tag/1.5.4",
+    "status": "pending_validation",
+    "compatibility_claimed": false
+  },
+  "source_comparison": {
+    "base_commit": "6c578292e8ebbbec708b76986ba8c4bc7c509747",
+    "latest_commit": "244a2dc3e66453747902824b618f5a73dfd17d80",
+    "changed_file_count": 628,
+    "hotspot_files": [
+      "flutter/android/gradle/wrapper/gradle-wrapper.properties",
+      "flutter/ios/Runner.xcodeproj/project.pbxproj",
+      "flutter/ios/Runner/Base.lproj/LaunchScreen.storyboard",
+      "flutter/ios/Runner/Base.lproj/Main.storyboard",
+      "flutter/lib/common/widgets/address_book.dart",
+      "flutter/lib/common/widgets/api_server_warning.dart",
+      "flutter/lib/common/widgets/login.dart",
+      "flutter/lib/common/widgets/oidc_auth_status.dart",
+      "flutter/lib/desktop/widgets/update_progress.dart",
+      "flutter/macos/Runner/DebugProfile.entitlements",
+      "libs/base/protos/message.proto",
+      "libs/base/src/config/keys.rs",
+      "libs/base/src/config/mod.rs",
+      "libs/base/src/platform/linux/wayland_probe.rs",
+      "libs/base/src/protos/mod.rs",
+      "res/msi/Package/Fragments/AddRemoveProperties.wxs",
+      "res/msi/Package/Fragments/ShortcutProperties.wxs",
+      "res/msi/preprocess.py",
+      "res/rustdesk-server-pro-ar.svg",
+      "src/auth_2fa.rs",
+      "src/client.rs",
+      "src/client/login_method.rs",
+      "src/hbbs_http.rs",
+      "src/hbbs_http/account.rs",
+      "src/hbbs_http/downloader.rs",
+      "src/hbbs_http/http_client.rs",
+      "src/hbbs_http/sync.rs",
+      "src/ipc.rs",
+      "src/ipc/auth.rs",
+      "src/ipc/config_tests.rs",
+      "src/plugin/config.rs",
+      "src/plugin/ipc.rs",
+      "src/server/connection/trusted_devices.rs",
+      "src/server/login_failure_check.rs",
+      "src/trusted_devices/authority.rs",
+      "src/trusted_devices/client.rs",
+      "src/trusted_devices/config.rs",
+      "src/trusted_devices/host.rs",
+      "src/trusted_devices/legacy.rs",
+      "src/trusted_devices/management.rs",
+      "src/trusted_devices/mod.rs",
+      "src/trusted_devices/policy.rs",
+      "src/trusted_devices/storage.rs",
+      "src/trusted_devices/tests.rs"
+    ],
+    "added_api_paths": [
+      {
+        "file": "src/hbbs_http/sync.rs",
+        "path": "/api/heartbeat",
+        "matrix_status": "完整"
+      },
+      {
+        "file": "src/hbbs_http/sync.rs",
+        "path": "/api/switch-grant",
+        "matrix_status": "计划"
+      }
+    ],
+    "removed_api_paths": []
+  },
+  "release_notes": "![image](https://github.com/rustdesk/rustdesk/assets/71636191/83754a64-31b8-47f0-8570-da22207759a9)\r\n\r\n| Architecture | Windows | Ubuntu | Mac | Android | Flatpak | iOS | Web |\r\n|--------------|---------|--------|-----|----------|---------|---------|---------|\r\n| x86-64 (64-bit) | [EXE](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.exe) &nbsp; [MSI](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.msi) | [Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.deb) | [Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.dmg) | [Universal](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-universal-signed.apk) | [Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.flatpak) |  | [Go](https://rustdesk.com/web) |\r\n| AArch64 (ARM64) | [EXE](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64.exe) &nbsp; [MSI](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64.msi) | [Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64.deb) | [Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64.dmg) | [Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64-signed.apk) | [Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-aarch64.flatpak) |  [App Store](https://apps.apple.com/us/app/rustdesk-remote-desktop/id1581225015) | |\r\n| ARMv7 (32-bit) |  | [Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-armv7-sciter.deb) |  |  [Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-armv7-signed.apk) |  |  |\r\n| RISC-V (64-bit) |  | [Download](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-riscv64.deb) |  |  |  |  |\r\n| x86-32 (32-bit) | [EXE](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86-sciter.exe) (Legacy)|  |  |  |  |  |\r\n\r\n[![RustDesk Server Pro](https://img.shields.io/badge/RustDesk%20Server%20Pro-Advanced%20Features-blue)](https://rustdesk.com/pricing.html)\r\n\r\n## For more downloads ([Fedora](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-0.x86_64.rpm) / [Arch Linux](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-0-x86_64.pkg.tar.zst) / [Suse](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-0.x86_64-suse.rpm) / [AppImage](https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.AppImage)): [check below please](#)\r\n\r\n## For the latest features: [check out the nightly build](https://github.com/rustdesk/rustdesk/releases/tag/nightly)\r\n\r\n# Changelog\r\n <details>\r\n <summary>Changelog</summary>\r\n\r\n# Added\r\n\r\n- [feat: support custom Quit button text in incoming-only clients #16968](https://github.com/rustdesk/rustdesk/pull/16968)\r\n- [feat: allow custom clients to hide username and password login #17092](https://github.com/rustdesk/rustdesk/pull/17092)\r\n- [Feat: Windows, and an option to skip firewall rules #17107](https://github.com/rustdesk/rustdesk/pull/17107)\r\n- [macOS: implement View Camera (remote camera viewing) #17135](https://github.com/rustdesk/rustdesk/pull/17135)\r\n- [feat(linux): ship DRM capture in every Linux package behind allow-drm-capture #17089](https://github.com/rustdesk/rustdesk/pull/17089)\r\n- [Make the idle API heartbeat interval configurable #17256](https://github.com/rustdesk/rustdesk/pull/17256)\r\n- [Add keyboard mode to Display settings #17236](https://github.com/rustdesk/rustdesk/pull/17236)\r\n- [feat: add custom client options to hide session toolbar actions and menus #17318](https://github.com/rustdesk/rustdesk/pull/17318)\r\n- [ci: add linux riscv64 build #16374](https://github.com/rustdesk/rustdesk/pull/16374)\r\n- [Feature: Address book & accessible devices side panels resizable #17153](https://github.com/rustdesk/rustdesk/pull/17153)\r\n\r\n# Changes\r\n\r\n- [refact: Remove outdated selinux helper card #17197](https://github.com/rustdesk/rustdesk/pull/17197)\r\n- [Update rustls to 0.23.46 #17371](https://github.com/rustdesk/rustdesk/pull/17371)\r\n\r\n\r\n# Fixes\r\n\r\n- [fix(macos): use a patched default-net 0.22 to fix a launch panic #16954](https://github.com/rustdesk/rustdesk/pull/16954)\r\n- [fix(flutter): show Windows drives when sorting by size or type #16973](https://github.com/rustdesk/rustdesk/pull/16973)\r\n- [clipboard: declare file sizes in the Windows file list #16240](https://github.com/rustdesk/rustdesk/pull/16240)\r\n- [fix(linux): preserve maximized layout after minimize and restore #16988](https://github.com/rustdesk/rustdesk/pull/16988)\r\n- [fix(android): move the log toggle native into ffi.FFI #16993](https://github.com/rustdesk/rustdesk/pull/16993)\r\n- [fix(linux): forward horizontal wheel events through uinput #16986](https://github.com/rustdesk/rustdesk/pull/16986)\r\n- [fix(lang): pick the Norwegian translation for no and nn locales #17010](https://github.com/rustdesk/rustdesk/pull/17010)\r\n- [fix(fs): recognise compressed file extensions in any letter case #17017](https://github.com/rustdesk/rustdesk/pull/17017)\r\n- [fix: subscribe clipboard services from permission switches only after authorization #17065](https://github.com/rustdesk/rustdesk/pull/17065)\r\n- [fix: ignore keyboard and clipboard switches on non-remote connections #17062](https://github.com/rustdesk/rustdesk/pull/17062)\r\n- [fix(android): sync input service state to enable-keyboard without the UI #17064](https://github.com/rustdesk/rustdesk/pull/17064)\r\n- [fix(android): enforce keyboard permission for remote input #17061](https://github.com/rustdesk/rustdesk/pull/17061)\r\n- [fix(terminal): background opacity, 1.0 #17075](https://github.com/rustdesk/rustdesk/pull/17075)\r\n- [fix: win, reg update, check #17040](https://github.com/rustdesk/rustdesk/pull/17040)\r\n- [fix(linux): keep the cursor visible over blank X11 cursors #17078](https://github.com/rustdesk/rustdesk/pull/17078)\r\n- [fix(linux/uinput): round relative mouse moves symmetrically #17087](https://github.com/rustdesk/rustdesk/pull/17087)\r\n- [Initialize libsodium before anything uses it #16974](https://github.com/rustdesk/rustdesk/pull/16974)\r\n- [fix(wayland): preserve unmatched streams and validate display offset cache #17073](https://github.com/rustdesk/rustdesk/pull/17073)\r\n- [fix(mobile): align the virtual mouse handle with the peer cursor #17108](https://github.com/rustdesk/rustdesk/pull/17108)\r\n- [Fix/privacy mode2 initialization #17090](https://github.com/rustdesk/rustdesk/pull/17090)\r\n- [Fix/windows clipboard response leak #17113](https://github.com/rustdesk/rustdesk/pull/17113)\r\n- [fix: omit preset address book password from sysinfo uploads #17130](https://github.com/rustdesk/rustdesk/pull/17130)\r\n- [fix(windows): show an installation tip for a missing service #16948](https://github.com/rustdesk/rustdesk/pull/16948)\r\n- [fix(ci): keep the caret in dialog text fields on Flutter 3.44 desktop builds #17146](https://github.com/rustdesk/rustdesk/pull/17146)\r\n- [Fix/macos update dmg eject #16921](https://github.com/rustdesk/rustdesk/pull/16921)\r\n- [Fix/cm chat remote input #17119](https://github.com/rustdesk/rustdesk/pull/17119)\r\n- [fix(windows): send navigation keys with the extended flag #17174](https://github.com/rustdesk/rustdesk/pull/17174)\r\n- [Fix/tcp websocket error propagation #16946](https://github.com/rustdesk/rustdesk/pull/16946)\r\n- [fix(linux): capture Wayland portals that offer only DMA-BUF (niri) #17175](https://github.com/rustdesk/rustdesk/pull/17175)\r\n- [fix(fs): compare modified time in whole seconds in write confirmation #17290](https://github.com/rustdesk/rustdesk/pull/17290)\r\n- [fix(terminal): call ConPTY as stdcall so the 32-bit Windows terminal helper no longer crashes #17302](https://github.com/rustdesk/rustdesk/pull/17302)\r\n- [fix(android): list interfaces without RTM_GETLINK #17303](https://github.com/rustdesk/rustdesk/pull/17303)\r\n- [Drmtap packet min #17286](https://github.com/rustdesk/rustdesk/pull/17286)\r\n- [fix(linux): reap xrandr child process in change_resolution_directly #17213](https://github.com/rustdesk/rustdesk/pull/17213)\r\n- [fix(wayland): no \"select the screen\" hint when the restore token skips the picker #17319](https://github.com/rustdesk/rustdesk/pull/17319)\r\n- [fix(wayland): send portal wheel scrolls as discrete steps #17295](https://github.com/rustdesk/rustdesk/pull/17295)\r\n- [Fix/unix ipc auth #17235](https://github.com/rustdesk/rustdesk/pull/17235)\r\n- [fix(windows): forward Unicode Auto-Type input #16481](https://github.com/rustdesk/rustdesk/pull/16481)\r\n- [fix(linux): keep the window background transparent with Flutter >= 3.27 #17347](https://github.com/rustdesk/rustdesk/pull/17347)\r\n- [fix(appimage): look up host libraries in /usr/lib on aarch64 #17358](https://github.com/rustdesk/rustdesk/pull/17358)\r\n- [fix(clipboard): avoid triggering lazy macOS file URL providers #17328](https://github.com/rustdesk/rustdesk/pull/17328)\r\n- [fix(flutter): leave no orphan \"waiting for image\" dialog on reconnect #17357](https://github.com/rustdesk/rustdesk/pull/17357)\r\n- [Fix/privacy mode display crash recovery #17333](https://github.com/rustdesk/rustdesk/pull/17333)\r\n- [fix: keep the Telegram bot token out of logs and off TLS fallback #17375](https://github.com/rustdesk/rustdesk/pull/17375)\r\n- [fix(macos): stop ScreenCaptureKit audio capture when the stream is dropped #17378](https://github.com/rustdesk/rustdesk/pull/17378)\r\n- [fix(linux): wake the tray event loop at its WaitUntil deadline #17403](https://github.com/rustdesk/rustdesk/pull/17403)\r\n- [fix(mobile): keep file manager bottom sheet above system navigation bar #17393](https://github.com/rustdesk/rustdesk/pull/17393)\r\n- [fix(appimage): verify bundled apt packages and keep the CWD off search paths #17404](https://github.com/rustdesk/rustdesk/pull/17404)\r\n- [fix(windows): ship app icons with a frame for every shell size #17412](https://github.com/rustdesk/rustdesk/pull/17412)\r\n- [fix(mobile): move the key bar out of the canvas gesture region #17379](https://github.com/rustdesk/rustdesk/pull/17379)\r\n- [fix: improve close reason delivery during session shutdown #17279](https://github.com/rustdesk/rustdesk/pull/17279)\r\n- [fix(linux): restrict root terminals to the active root desktop #17395](https://github.com/rustdesk/rustdesk/pull/17395)\r\n- [fix(linux): do not start --server while the system is entering sleep #17373](https://github.com/rustdesk/rustdesk/pull/17373)\r\n- [Fix remote ID text being selected when peer suggestions refresh on Flutter 3.44 desktop #17419](https://github.com/rustdesk/rustdesk/pull/17419)\r\n\r\n\r\n</details>",
+  "review_checklist": [
+    "对照 API 矩阵和上游源码确认请求/响应变化",
+    "为新增或变更接口实现协议与鉴权验证",
+    "运行后端单元测试、构建和兼容 smoke",
+    "使用官方桌面客户端验证登录、地址簿、设备和会话流程",
+    "完成以上验证后再更新稳定兼容基线"
+  ]
+}

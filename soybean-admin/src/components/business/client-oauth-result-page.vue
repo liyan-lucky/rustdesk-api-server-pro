@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/store/modules/app';
 import { useThemeStore } from '@/store/modules/theme';
 import { useWebBackground } from '@/hooks/common/web-background';
@@ -8,6 +9,7 @@ import { useWebBackground } from '@/hooks/common/web-background';
 defineOptions({ name: 'ClientOAuthResultPage' });
 
 const route = useRoute();
+const { t } = useI18n();
 const appStore = useAppStore();
 const themeStore = useThemeStore();
 const { backgroundStyle } = useWebBackground();
@@ -34,7 +36,7 @@ onMounted(() => {
       <div class="w-320px max-w-[calc(100vw-48px)]">
         <header class="flex-y-center justify-between">
           <SystemLogo class="text-48px text-primary lt-sm:text-36px" />
-          <h3 class="text-22px text-primary font-500 lt-sm:text-18px">{{ $t('system.title') }}</h3>
+          <h3 class="text-22px text-primary font-500 lt-sm:text-18px">{{ t('system.title') }}</h3>
           <div class="i-flex-col">
             <ThemeSchemaSwitch
               :theme-schema="themeStore.themeScheme"
