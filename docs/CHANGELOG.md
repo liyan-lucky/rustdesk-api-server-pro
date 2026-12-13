@@ -1,6 +1,7 @@
 # 变更日志
 
 ## 未发布
+- 修复 Docker 更新时继承旧容器 `APP_VERSION` / `BUILD_TIME` 环境变量，导致新镜像仍显示旧构建信息的问题。
 
 ### RustDesk 客户端兼容
 

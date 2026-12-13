@@ -14,7 +14,8 @@ command -v jq >/dev/null || die "jq is required"
 docker inspect "$CONTAINER" >/dev/null 2>&1 || die "container $CONTAINER not found"
 work_dir="$(mktemp -d)"; trap 'rm -rf "$work_dir"' EXIT
 env_file="$work_dir/container.env"
-docker inspect "$CONTAINER" | jq -r '.[0].Config.Env[]' > "$env_file"; chmod 600 "$env_file"
+# 构建版本和时间由新镜像提供，不能把旧容器中的值带入新容器。
+docker inspect "$CONTAINER" | jq -r '.[0].Config.Env[] | select((startswith("APP_VERSION=") or startswith("BUILD_TIME=")) | not)' > "$env_file"; chmod 600 "$env_file"
 if grep -q '^RUSTDESK_HBBS_DIR=' "$env_file"; then
   sed -i "s|^RUSTDESK_HBBS_DIR=.*|RUSTDESK_HBBS_DIR=$HBBS_CONTAINER_DIR|" "$env_file"
 else

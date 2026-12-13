@@ -43,6 +43,7 @@ grep -q 'ADMIN_PASS="${ADMIN_PASS:-testadmin}"' docker/start.sh || fail "Docker 
 grep -q 'PORT="${PORT:-12345}"' docker/start.sh || fail "Docker default port mismatch"
 grep -q 'HostConfig.PortBindings' scripts/deploy/update-rustdesk-api.sh || fail "Docker updater must preserve port bindings"
 grep -q 'Config.Env' scripts/deploy/update-rustdesk-api.sh || fail "Docker updater must preserve container environment"
+grep -Fq 'startswith("APP_VERSION=") or startswith("BUILD_TIME=")' scripts/deploy/update-rustdesk-api.sh || fail "Docker updater must use build metadata from the new image"
 grep -q 'RUNTIME_ENV_FILE' docker/update-openwrt-one-container.sh || fail "one-container updater must persist bootstrap parameters"
 
 # CLI entrypoint must return a normal failure exit code instead of panicking.
